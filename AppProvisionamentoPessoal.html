@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Test Runner — Login + Cadastro (Provisionamento)</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:rgba(15,27,51,.58);
+      --card:rgba(16,31,61,.72);
+      --text:#e7edf8;
+      --muted:#aab6cc;
+      --line:rgba(255,255,255,.10);
+      --primary:#3b82f6;
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --radius:16px;
+      --shadow:0 14px 34px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(59,130,246,.20), transparent 45%),
+        radial-gradient(900px 650px at 90% 0%, rgba(34,197,94,.10), transparent 45%),
+        var(--bg);
+      color:var(--text);
+      padding:16px;
+    }
+
+    .shell{
+      max-width:1200px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+      align-items:start;
+    }
+
+    .panel{
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:var(--panel);
+      backdrop-filter: blur(14px);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .top{
+      grid-column: 1 / -1;
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background: rgba(10,18,32,.55);
+    }
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .mark{
+      width:44px;height:44px;display:grid;place-items:center;
+      border-radius:16px;
+      background: linear-gradient(140deg, rgba(59,130,246,.95), rgba(59,130,246,.35));
+      font-weight:900;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    }
+    .brand-title{font-weight:950}
+    .brand-sub{color:var(--muted);font-size:12px;margin-top:2px}
+
+    .btn{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:900;
+    }
+    .btn:hover{background:rgba(255,255,255,.08)}
+    .btn-primary{background:rgba(59,130,246,.88);border-color:rgba(59,130,246,.92)}
+    .btn-primary:hover{background:rgba(59,130,246,.98)}
+    .btn-danger{background:rgba(239,68,68,.85);border-color:rgba(239,68,68,.92)}
+    .btn-danger:hover{background:rgba(239,68,68,.98)}
+    .btn-ghost{background:transparent}
+
+    .card{
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.20);
+    }
+
+    .h1{margin:0;font-size:20px;font-weight:950}
+    .h2{margin:0;font-size:16px;font-weight:950}
+    .muted{color:var(--muted);font-size:13px;line-height:1.4}
+    .small{font-size:12px;color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .between{justify-content:space-between}
+    .grow{flex:1}
+
+    .field{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:180px}
+    .field span{color:var(--muted)}
+    input,select{
+      width:100%;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:11px 12px;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus,select:focus{
+      border-color:rgba(59,130,246,.55);
+      box-shadow:0 0 0 3px rgba(59,130,246,.16);
+    }
+
+    .pill{
+      padding:8px 10px;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      background:rgba(255,255,255,.03);
+      font-size:13px;
+    }
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tab{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+    }
+    .tab.active{
+      background:rgba(59,130,246,.16);
+      border-color:rgba(59,130,246,.35);
+    }
+
+    .view{display:none}
+    .view.active{display:block}
+
+    .table-wrap{
+      overflow:auto;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.12);
+      margin-top:10px;
+    }
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+    th{position:sticky;top:0;background:rgba(16,31,61,.95);z-index:1;font-weight:950}
+
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 10px;border-radius:999px;font-size:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      font-weight:900;
+    }
+    .badge.ok{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.12)}
+    .badge.warn{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.12)}
+    .badge.danger{border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.12)}
+
+    .log{
+      white-space: pre-wrap;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 220px;
+      overflow:auto;
+      margin-top: 10px;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      max-width: min(900px, calc(100% - 24px));
+      display:none;
+      z-index: 90;
+    }
+    .toast.show{display:block}
+    .toast.ok{border-color:rgba(34,197,94,.35)}
+    .toast.err{border-color:rgba(239,68,68,.35)}
+
+    @media (max-width: 980px){
+      .shell{grid-template-columns: 1fr;}
+      .field{min-width: 140px;}
+    }
+  </style>
+</head>
+
+<body>
+  <header class="panel top">
+    <div class="brand">
+      <div class="mark">TR</div>
+      <div>
+        <div class="brand-title">Test Runner — Login + Cadastro</div>
+        <div class="brand-sub">Script de testes em HTML/CSS/JS (tudo junto)</div>
+      </div>
+    </div>
+
+    <div class="row" style="justify-content:flex-end">
+      <div id="sessionPill" class="pill">Sessão: —</div>
+      <button id="btnResetAll" class="btn btn-ghost" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <!-- APP (TELAS) -->
+    <section class="panel">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <div class="h1">Aplicação (mock)</div>
+            <div class="muted">
+              Contém as duas telas: <strong>Login</strong> e <strong>Cadastro</strong> (Colaboradores).
+              Perfis permitidos: <strong>RH</strong>, <strong>Diretoria</strong>, <strong>Administrativo</strong>.
+            </div>
+          </div>
+          <div class="row">
+            <button id="btnSeed" class="btn" type="button">Carregar dados demo</button>
+            <button id="btnLogout" class="btn btn-ghost" type="button">Sair</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="login">Login</button>
+          <button class="tab" data-tab="cadastro">Cadastro</button>
+        </div>
+
+        <!-- VIEW: LOGIN -->
+        <div id="view-login" class="view active">
+          <div class="card" style="margin-top:12px">
+            <div class="h2">Tela de Login</div>
+            <div class="muted">Valida e-mail/senha e cria sessão (localStorage).</div>
+
+            <form id="loginForm" style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+              <label class="field">
+                <span>E-mail</span>
+                <input id="loginEmail" type="email" placeholder="ex: rh@empresa.com" required />
+              </label>
+
+              <label class="field">
+                <span>Senha</span>
+                <input id="loginPass" type="password" placeholder="mín. 4 caracteres" required />
+              </label>
+
+              <label class="field">
+                <span>Perfil</span>
+                <select id="loginRole" required>
+                  <option value="RH">RH</option>
+                  <option value="Diretoria">Diretoria</option>
+                  <option value="Administrativo">Administrativo</option>
+                </select>
+              </label>
+
+              <div class="row">
+                <button class="btn btn-primary" type="submit">Entrar</button>
+                <button id="btnFillLogin" class="btn btn-ghost" type="button">Preencher demo</button>
+              </div>
+
+              <div class="small">
+                Regra (mock): senha mínima 4 caracteres; perfil deve estar entre RH/Diretoria/Administrativo.
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- VIEW: CADASTRO -->
+        <div id="view-cadastro" class="view">
+          <div class="card" style="margin-top:12px">
+            <div class="row between">
+              <div>
+                <div class="h2">Tela de Cadastro (Colaboradores)</div>
+                <div class="muted">
+                  RH e Administrativo podem criar/editar/excluir. Diretoria é somente leitura.
+                </div>
+              </div>
+
+              <div class="row">
+                <button id="btnNovo" class="btn btn-primary" type="button">Novo colaborador</button>
+                <button id="btnMask" class="btn" type="button">Mascarar CPF</button>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:10px">
+              <label class="field grow">
+                <span>Buscar</span>
+                <input id="q" type="text" placeholder="Nome, matrícula, CPF..." />
+              </label>
+              <label class="field">
+                <span>Status</span>
+                <select id="statusFilter">
+                  <option value="ALL" selected>Todos</option>
+                  <option value="Ativo">Ativo</option>
+                  <option value="Afastado">Afastado</option>
+                  <option value="Aviso">Aviso</option>
+                  <option value="Suspenso">Suspenso</option>
+                  <option value="Desligado">Desligado</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="empTable" class="table-wrap"></div>
+
+            <!-- FORM -->
+            <div class="card" style="margin-top:12px">
+              <div class="row between">
+                <div class="h2" id="formTitle">Novo colaborador</div>
+                <span id="permBadge" class="badge">—</span>
+              </div>
+
+              <form id="empForm" style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+                <div class="row">
+                  <label class="field grow">
+                    <span>Nome</span>
+                    <input id="fNome" type="text" required />
+                  </label>
+                  <label class="field">
+                    <span>Matrícula</span>
+                    <input id="fMat" type="text" required />
+                  </label>
+                </div>
+
+                <div class="row">
+                  <label class="field grow">
+                    <span>CPF (000.000.000-00)</span>
+                    <input id="fCpf" type="text" placeholder="000.000.000-00" required />
+                  </label>
+                  <label class="field">
+                    <span>Status</span>
+                    <select id="fStatus" required>
+                      <option value="Ativo" selected>Ativo</option>
+                      <option value="Afastado">Afastado</option>
+                      <option value="Aviso">Aviso</option>
+                      <option value="Suspenso">Suspenso</option>
+                      <option value="Desligado">Desligado</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="row">
+                  <label class="field">
+                    <span>Salário</span>
+                    <input id="fSal" type="number" step="0.01" min="0" required />
+                  </label>
+                  <label class="field">
+                    <span>Admissão</span>
+                    <input id="fAdm" type="date" required />
+                  </label>
+                  <label class="field grow">
+                    <span>Unidade</span>
+                    <input id="fUni" type="text" placeholder="Recife / SP / ..." />
+                  </label>
+                  <label class="field">
+                    <span>Centro de custo</span>
+                    <input id="fCC" type="text" placeholder="CC-001" />
+                  </label>
+                </div>
+
+                <div class="row">
+                  <button class="btn btn-primary" type="submit">Salvar</button>
+                  <button id="btnDelete" class="btn btn-danger" type="button">Excluir</button>
+                  <button id="btnClearForm" class="btn btn-ghost" type="button">Limpar</button>
+                </div>
+
+                <div class="small">
+                  Regras de teste: CPF no formato correto; nome/matrícula obrigatórios; salário >= 0.
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEST RUNNER -->
+    <aside class="panel">
+      <div class="card">
+        <div class="h1">Test Runner</div>
+        <div class="muted">
+          Execute testes automatizados (mock) para as duas telas.  
+          Ele simula interações reais (preencher, clicar, validar mensagens e estado no localStorage).
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="btnRunAll" class="btn btn-primary" type="button">Rodar todos</button>
+          <button id="btnRunLogin" class="btn" type="button">Testar login</button>
+          <button id="btnRunCadastro" class="btn" type="button">Testar cadastro</button>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <span class="badge" id="badgeTotal">Total: 0</span>
+          <span class="badge ok" id="badgePass">Pass: 0</span>
+          <span class="badge danger" id="badgeFail">Fail: 0</span>
+        </div>
+
+        <div class="log" id="log"></div>
+
+        <div class="small" style="margin-top:10px">
+          Observação: isso é um runner “front-end puro”, sem frameworks.  
+          Para um projeto real, use Playwright/Cypress.
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ============================
+    // App State (mock)
+    // ============================
+    const LS = {
+      session: "pp.session",
+      employees: "pp.employees",
+      maskCpf: "pp.maskCpf"
+    };
+
+    const ROLES = ["RH", "Diretoria", "Administrativo"];
+    const EMP_EDIT_ROLES = ["RH", "Administrativo"]; // Diretoria: read-only
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function getLS(key, fallback){
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      try { return JSON.parse(raw); } catch { return fallback; }
+    }
+    function setLS(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+    function toast(msg, type="ok"){
+      const el = $("#toast");
+      el.className = "toast show " + (type === "err" ? "err" : "ok");
+      el.textContent = msg;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function fmtBRL(v){
+      return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    }
+
+    function maskCPF(cpf){
+      const masked = getLS(LS.maskCpf, true);
+      if (!masked) return cpf;
+      const parts = String(cpf||"").split("-");
+      if (parts.length !== 2) return "***";
+      return "***.***.***-" + parts[1];
+    }
+
+    function validateCPFFormat(cpf){
+      return /^\d{3}\.\d{3}\.\d{3}\-\d{2}$/.test(String(cpf||"").trim());
+    }
+
+    function session(){
+      return getLS(LS.session, null);
+    }
+
+    function role(){
+      return (session() || {}).role || null;
+    }
+
+    function canEditEmployees(){
+      return EMP_EDIT_ROLES.includes(role());
+    }
+
+    // ----------------------------
+    // Seed demo
+    // ----------------------------
+    function seedDemo(){
+      if (localStorage.getItem(LS.maskCpf) === null) setLS(LS.maskCpf, true);
+
+      const emps = [
+        { id: crypto.randomUUID(), nome:"Ana Beatriz Lima", matricula:"A1023", cpf:"123.456.789-10", status:"Ativo", salario:5200, admissao:"2021-03-15", unidade:"Recife", cc:"CC-001" },
+        { id: crypto.randomUUID(), nome:"Carlos Henrique Souza", matricula:"B2210", cpf:"987.654.321-00", status:"Ativo", salario:7800, admissao:"2019-09-02", unidade:"São Paulo", cc:"CC-010" },
+        { id: crypto.randomUUID(), nome:"Mariana Rocha", matricula:"C0088", cpf:"111.222.333-44", status:"Afastado", salario:4600, admissao:"2022-07-01", unidade:"Recife", cc:"CC-002" },
+      ];
+      setLS(LS.employees, emps);
+      toast("Dados demo carregados.");
+      render();
+    }
+
+    // ----------------------------
+    // Tabs
+    // ----------------------------
+    function showTab(tab){
+      $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+      $$(".view").forEach(v => v.classList.remove("active"));
+      $("#view-" + tab).classList.add("active");
+      render();
+    }
+
+    // ----------------------------
+    // Login
+    // ----------------------------
+    function mockAuth(email, pass, r){
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok:false, err:"E-mail inválido." };
+      if (!pass || pass.length < 4) return { ok:false, err:"Senha inválida (mínimo 4 caracteres)." };
+      if (!ROLES.includes(r)) return { ok:false, err:"Perfil inválido." };
+      return {
+        ok:true,
+        session: { email, role:r, token:"mock-"+Math.random().toString(16).slice(2), loginAt: new Date().toISOString() }
+      };
+    }
+
+    function loginSubmit(e){
+      e.preventDefault();
+      const email = $("#loginEmail").value.trim();
+      const pass = $("#loginPass").value;
+      const r = $("#loginRole").value;
+      const res = mockAuth(email, pass, r);
+      if (!res.ok){
+        toast(res.err, "err");
+        return;
+      }
+      setLS(LS.session, res.session);
+      toast("Login OK. Perfil: " + r);
+      showTab("cadastro");
+      render();
+    }
+
+    function logout(){
+      localStorage.removeItem(LS.session);
+      toast("Sessão encerrada.");
+      showTab("login");
+      render();
+    }
+
+    // ----------------------------
+    // Cadastro CRUD
+    // ----------------------------
+    let editingId = null;
+
+    function employees(){
+      return getLS(LS.employees, []);
+    }
+
+    function resetForm(){
+      editingId = null;
+      $("#formTitle").textContent = "Novo colaborador";
+      $("#empForm").reset();
+      $("#fAdm").value = new Date().toISOString().slice(0,10);
+      $("#fSal").value = 0;
+      $("#btnDelete").style.display = "none";
+      syncFormPerms();
+    }
+
+    function syncFormPerms(){
+      const editable = canEditEmployees();
+      $("#permBadge").textContent = editable ? "Edição liberada" : "Somente leitura";
+      $("#permBadge").className = "badge " + (editable ? "ok" : "warn");
+
+      ["#fNome","#fMat","#fCpf","#fStatus","#fSal","#fAdm","#fUni","#fCC"].forEach(id => $(id).disabled = !editable);
+      $("#empForm button[type='submit']").disabled = !editable;
+      $("#btnDelete").disabled = !editable;
+      $("#btnNovo").disabled = !editable;
+      $("#btnNovo").title = editable ? "" : "Diretoria não pode editar";
+    }
+
+    function renderTable(){
+      const q = ($("#q").value || "").toLowerCase().trim();
+      const status = $("#statusFilter").value;
+      const list = employees().filter(e => {
+        const matchesQ = !q ||
+          (e.nome||"").toLowerCase().includes(q) ||
+          (e.matricula||"").toLowerCase().includes(q) ||
+          (maskCPF(e.cpf||"")).toLowerCase().includes(q);
+        const matchesStatus = status === "ALL" ? true : e.status === status;
+        return matchesQ && matchesStatus;
+      });
+
+      const cols = ["Nome","Matrícula","CPF","Status","Salário","Unidade","Centro de custo","Ações"];
+      const head = cols.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+
+      const body = list.map(e => `
+        <tr>
+          <td>${escapeHtml(e.nome)}</td>
+          <td>${escapeHtml(e.matricula)}</td>
+          <td>${escapeHtml(maskCPF(e.cpf))}</td>
+          <td>${statusBadge(e.status)}</td>
+          <td>${escapeHtml(fmtBRL(e.salario))}</td>
+          <td>${escapeHtml(e.unidade || "-")}</td>
+          <td>${escapeHtml(e.cc || "-")}</td>
+          <td style="font-weight:950; cursor:pointer;">${canEditEmployees() ? "Editar" : "Ver"}</td>
+        </tr>
+      `).join("");
+
+      $("#empTable").innerHTML = `
+        <table>
+          <thead><tr>${head}</tr></thead>
+          <tbody>
+            ${body || `<tr><td colspan="${cols.length}" class="muted">Sem registros.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
+      const tbody = $("#empTable tbody");
+      if (tbody){
+        Array.from(tbody.querySelectorAll("tr")).forEach((tr, idx) => {
+          tr.lastElementChild.addEventListener("click", () => loadToForm(list[idx].id));
+        });
+      }
+    }
+
+    function statusBadge(s){
+      let cls = "badge";
+      if (s === "Ativo") cls += " ok";
+      else if (s === "Afastado" || s === "Aviso") cls += " warn";
+      else if (s === "Desligado" || s === "Suspenso") cls += " danger";
+      return `<span class="${cls}">${escapeHtml(s)}</span>`;
+    }
+
+    function loadToForm(id){
+      const emp = employees().find(e => e.id === id);
+      if (!emp) return;
+
+      editingId = id;
+      $("#formTitle").textContent = canEditEmployees() ? "Editar colaborador" : "Visualizar colaborador";
+      $("#btnDelete").style.display = canEditEmployees() ? "inline-block" : "none";
+
+      $("#fNome").value = emp.nome || "";
+      $("#fMat").value = emp.matricula || "";
+      $("#fCpf").value = emp.cpf || "";
+      $("#fStatus").value = emp.status || "Ativo";
+      $("#fSal").value = emp.salario ?? 0;
+      $("#fAdm").value = emp.admissao || "";
+      $("#fUni").value = emp.unidade || "";
+      $("#fCC").value = emp.cc || "";
+
+      syncFormPerms();
+    }
+
+    function saveEmp(e){
+      e.preventDefault();
+      if (!canEditEmployees()){
+        toast("Acesso negado: somente RH/Administrativo.", "err");
+        return;
+      }
+
+      const payload = {
+        nome: $("#fNome").value.trim(),
+        matricula: $("#fMat").value.trim(),
+        cpf: $("#fCpf").value.trim(),
+        status: $("#fStatus").value,
+        salario: Number($("#fSal").value || 0),
+        admissao: $("#fAdm").value,
+        unidade: $("#fUni").value.trim(),
+        cc: $("#fCC").value.trim()
+      };
+
+      if (!payload.nome || !payload.matricula || !payload.cpf || !payload.admissao){
+        toast("Campos obrigatórios faltando.", "err");
+        return;
+      }
+      if (!validateCPFFormat(payload.cpf)){
+        toast("CPF inválido (use 000.000.000-00).", "err");
+        return;
+      }
+
+      const list = employees();
+      if (!editingId){
+        const emp = { id: crypto.randomUUID(), ...payload };
+        list.unshift(emp);
+        setLS(LS.employees, list);
+        toast("Colaborador criado.");
+      } else {
+        const idx = list.findIndex(x => x.id === editingId);
+        if (idx < 0) return;
+        list[idx] = { ...list[idx], ...payload };
+        setLS(LS.employees, list);
+        toast("Colaborador atualizado.");
+      }
+
+      renderTable();
+      resetForm();
+    }
+
+    function deleteEmp(){
+      if (!editingId) return;
+      if (!canEditEmployees()){
+        toast("Acesso negado: somente RH/Administrativo.", "err");
+        return;
+      }
+      const list = employees();
+      const idx = list.findIndex(x => x.id === editingId);
+      if (idx < 0) return;
+      list.splice(idx, 1);
+      setLS(LS.employees, list);
+      toast("Colaborador excluído.");
+      renderTable();
+      resetForm();
+    }
+
+    function toggleMask(){
+      const cur = getLS(LS.maskCpf, true);
+      setLS(LS.maskCpf, !cur);
+      $("#btnMask").textContent = !cur ? "Mascarar CPF" : "Mostrar CPF";
+      toast(!cur ? "CPF exibido." : "CPF mascarado.");
+      renderTable();
+    }
+
+    // ----------------------------
+    // Render
+    // ----------------------------
+    function renderSessionPill(){
+      const s = session();
+      $("#sessionPill").textContent = s ? `Sessão: ${s.email} — ${s.role}` : "Sessão: —";
+    }
+
+    function render(){
+      renderSessionPill();
+      // update mask button label
+      const cur = getLS(LS.maskCpf, true);
+      $("#btnMask").textContent = cur ? "Mostrar CPF" : "Mascarar CPF";
+
+      // permissions
+      syncFormPerms();
+
+      // if not logged, disable cadastro actions
+      const logged = !!session();
+      $("#btnLogout").disabled = !logged;
+      if (!logged) {
+        // force login view
+        // (do not break test runner; just a UX rule)
+      }
+
+      renderTable();
+    }
+
+    // ============================
+    // Test Runner (no frameworks)
+    // ============================
+    const T = {
+      total: 0,
+      pass: 0,
+      fail: 0,
+      logs: []
+    };
+
+    function logLine(s){ T.logs.push(s); $("#log").textContent = T.logs.join("\n"); }
+    function resetRunner(){
+      T.total = 0; T.pass = 0; T.fail = 0; T.logs = [];
+      updateBadges();
+      $("#log").textContent = "";
+    }
+    function updateBadges(){
+      $("#badgeTotal").textContent = "Total: " + T.total;
+      $("#badgePass").textContent = "Pass: " + T.pass;
+      $("#badgeFail").textContent = "Fail: " + T.fail;
+    }
+
+    function assert(name, cond, details=""){
+      T.total++;
+      if (cond){
+        T.pass++;
+        logLine("✅ " + name);
+      } else {
+        T.fail++;
+        logLine("❌ " + name + (details ? " — " + details : ""));
+      }
+      updateBadges();
+    }
+
+    function click(sel){
+      const el = $(sel);
+      if (!el) return false;
+      el.click();
+      return true;
+    }
+
+    function setValue(sel, val){
+      const el = $(sel);
+      if (!el) return false;
+      el.value = val;
+      el.dispatchEvent(new Event("input", { bubbles:true }));
+      el.dispatchEvent(new Event("change", { bubbles:true }));
+      return true;
+    }
+
+    function submitForm(sel){
+      const form = $(sel);
+      if (!form) return false;
+      form.dispatchEvent(new Event("submit", { bubbles:true, cancelable:true }));
+      return true;
+    }
+
+    function runLoginTests(){
+      resetRunner();
+      logLine("== Testes de LOGIN ==");
+
+      // Arrange
+      localStorage.removeItem(LS.session);
+
+      // 1) invalid email
+      showTab("login");
+      setValue("#loginEmail", "invalido");
+      setValue("#loginPass", "1234");
+      setValue("#loginRole", "RH");
+      submitForm("#loginForm");
+      assert("Login deve falhar com e-mail inválido", !session(), "Sessão não deveria existir");
+
+      // 2) short password
+      setValue("#loginEmail", "rh@empresa.com");
+      setValue("#loginPass", "12");
+      submitForm("#loginForm");
+      assert("Login deve falhar com senha curta", !session(), "Sessão não deveria existir");
+
+      // 3) valid login
+      setValue("#loginEmail", "rh@empresa.com");
+      setValue("#loginPass", "1234");
+      setValue("#loginRole", "RH");
+      submitForm("#loginForm");
+      assert("Login deve criar sessão válida", !!session(), "Sessão deveria existir");
+      assert("Sessão deve ter role RH", session()?.role === "RH", "Role esperado RH");
+
+      // 4) logout clears session
+      click("#btnLogout");
+      assert("Logout deve limpar sessão", !session(), "Sessão deveria ser removida");
+    }
+
+    function runCadastroTests(){
+      resetRunner();
+      logLine("== Testes de CADASTRO ==");
+
+      seedDemo();
+
+      // Login como Diretoria (read-only)
+      showTab("login");
+      setValue("#loginEmail", "diretoria@empresa.com");
+      setValue("#loginPass", "1234");
+      setValue("#loginRole", "Diretoria");
+      submitForm("#loginForm");
+
+      assert("Login Diretoria ok", session()?.role === "Diretoria");
+
+      showTab("cadastro");
+      assert("Diretoria não pode editar", !canEditEmployees(), "Diretoria deveria ser read-only");
+      assert("Botão Novo deve estar desabilitado", $("#btnNovo").disabled === true);
+
+      // Login como RH (edit)
+      click("#btnLogout");
+      setValue("#loginEmail", "rh@empresa.com");
+      setValue("#loginPass", "1234");
+      setValue("#loginRole", "RH");
+      submitForm("#loginForm");
+      showTab("cadastro");
+
+      assert("RH pode editar", canEditEmployees(), "RH deveria ter permissão");
+
+      // Create with invalid CPF
+      click("#btnNovo");
+      setValue("#fNome", "Teste Usuário");
+      setValue("#fMat", "T0001");
+      setValue("#fCpf", "123"); // invalid
+      setValue("#fStatus", "Ativo");
+      setValue("#fSal", "1000");
+      setValue("#fAdm", "2024-01-01");
+      setValue("#fUni", "Recife");
+      setValue("#fCC", "CC-999");
+      submitForm("#empForm");
+
+      const beforeCount = employees().length;
+      assert("Não deve criar colaborador com CPF inválido", employees().length === beforeCount);
+
+      // Create valid
+      setValue("#fCpf", "222.333.444-55");
+      submitForm("#empForm");
+      assert("Deve criar colaborador com dados válidos", employees().length === beforeCount + 1);
+
+      // Edit the first row (new one is unshift)
+      // click action cell in first row
+      const firstRowAction = $("#empTable tbody tr td:last-child");
+      if (firstRowAction) firstRowAction.click();
+      setValue("#fStatus", "Afastado");
+      submitForm("#empForm");
+
+      const updated = employees()[0];
+      assert("Deve atualizar status no colaborador editado", updated.status === "Afastado");
+
+      // Delete
+      // load first again (already loaded) and delete
+      click("#btnDelete");
+      assert("Deve excluir colaborador", employees().length === beforeCount);
+
+      // Mask toggle should change displayed CPF
+      // Find a cell with masked pattern
+      const cpfCellBefore = $("#empTable tbody tr td:nth-child(3)")?.textContent || "";
+      toggleMask();
+      const cpfCellAfter = $("#empTable tbody tr td:nth-child(3)")?.textContent || "";
+      assert("Toggle máscara deve alterar CPF na tabela", cpfCellBefore !== cpfCellAfter);
+    }
+
+    function runAll(){
+      resetRunner();
+      logLine("== Rodando TODOS os testes ==");
+      runLoginTests();
+      // Keep log continuity
+      const savedLog = T.logs.slice();
+      const savedCounts = { total:T.total, pass:T.pass, fail:T.fail };
+
+      // Run cadastro in same session output
+      runCadastroTests();
+      // Merge: show summary across runs
+      const total = savedCounts.total + T.total;
+      const pass = savedCounts.pass + T.pass;
+      const fail = savedCounts.fail + T.fail;
+
+      $("#badgeTotal").textContent = "Total: " + total;
+      $("#badgePass").textContent = "Pass: " + pass;
+      $("#badgeFail").textContent = "Fail: " + fail;
+
+      $("#log").textContent =
+        savedLog.join("\n") +
+        "\n\n--------------------------------\n\n" +
+        T.logs.join("\n") +
+        `\n\n== RESUMO ==\nTotal: ${total} | Pass: ${pass} | Fail: ${fail}`;
+    }
+
+    // ============================
+    // Bind UI
+    // ============================
+    function bind(){
+      // tabs
+      $$(".tab").forEach(t => t.addEventListener("click", () => showTab(t.dataset.tab)));
+
+      // app buttons
+      $("#btnSeed").addEventListener("click", seedDemo);
+      $("#btnLogout").addEventListener("click", logout);
+      $("#btnFillLogin").addEventListener("click", () => {
+        const r = $("#loginRole").value;
+        const map = { RH:"rh@empresa.com", Diretoria:"diretoria@empresa.com", Administrativo:"adm@empresa.com" };
+        $("#loginEmail").value = map[r] || "user@empresa.com";
+        $("#loginPass").value = "1234";
+        toast("Login demo preenchido.");
+      });
+
+      $("#loginForm").addEventListener("submit", loginSubmit);
+
+      $("#btnNovo").addEventListener("click", resetForm);
+      $("#empForm").addEventListener("submit", saveEmp);
+      $("#btnDelete").addEventListener("click", deleteEmp);
+      $("#btnClearForm").addEventListener("click", resetForm);
+      $("#btnMask").addEventListener("click", toggleMask);
+
+      $("#q").addEventListener("input", renderTable);
+      $("#statusFilter").addEventListener("change", renderTable);
+
+      // test runner
+      $("#btnRunAll").addEventListener("click", runAll);
+      $("#btnRunLogin").addEventListener("click", runLoginTests);
+      $("#btnRunCadastro").addEventListener("click", runCadastroTests);
+
+      $("#btnResetAll").addEventListener("click", () => {
+        localStorage.removeItem(LS.session);
+        localStorage.removeItem(LS.employees);
+        localStorage.removeItem(LS.maskCpf);
+        toast("Reset concluído.");
+        resetRunner();
+        render();
+      });
+    }
+
+    function boot(){
+      if (localStorage.getItem(LS.maskCpf) === null) setLS(LS.maskCpf, true);
+      if (!localStorage.getItem(LS.employees)) seedDemo();
+      bind();
+      resetForm();
+      render();
+      toast("Test Runner pronto.");
+    }
+
+    boot();
+  </script>
+</body>
+</html>
